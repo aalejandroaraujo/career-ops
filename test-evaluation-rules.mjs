@@ -67,6 +67,8 @@ eq(languageGap({ language: 'de', requirements: [{ text: 'Sicheres Auftreten in D
 eq(languageGap({ language: 'de', requirements: [{ text: 'Verhandlungssichere Deutschkenntnisse', level: 'nice_to_have' }] }, profile).gap, 'soft', 'nice-to-have language level → soft gap');
 eq(languageGap({ language: 'de', requirements: [{ text: 'Deutsch B1', level: 'required' }] }, profile).gap, 'soft', 'required level at the candidate level → soft (not hard)');
 eq(languageGap({ language: 'en', requirements: [] }, profile).gap, 'none', 'English JD → no language gap');
+eq(languageGap({ language: 'de', requirements: [{ text: 'Muttersprache Deutsch', level: 'required' }] }, profile).gap, 'hard', 'required mother-tongue German → hard stop');
+eq(languageGap({ language: 'de', requirements: [{ text: 'Muttersprache Deutsch', level: 'nice_to_have' }] }, profile).gap, 'soft', 'nice-to-have mother-tongue German → soft');
 
 console.log('\n4. next_action by employment type and channel');
 const plan = nextActionPlan(directHire, 'apply');

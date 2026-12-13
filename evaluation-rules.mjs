@@ -153,7 +153,8 @@ const LEVEL_WORDS = [
  * @returns {{level:string, evidence:string, mandatory:boolean}|null}
  */
 export function requiredLanguageLevel(record, lang) {
-  const lines = (record.requirements?.length
+  const fromRequirements = !!record.requirements?.length;
+  const lines = (fromRequirements
     ? record.requirements.filter((r) => r.level === 'required').map((r) => r.text)
     : String(record.raw_text || '').split('\n'));
   let best = null;
@@ -163,7 +164,10 @@ export function requiredLanguageLevel(record, lang) {
     let level = code ? code[1].toUpperCase() : null;
     if (!level) for (const [lv, re] of LEVEL_WORDS) if (re.test(line)) { level = lv; break; }
     if (!level) continue;
-    const mandatory = /\b(zwingend|unabdingbar|vorausgesetzt|mandatory|required|must|obligatoire|indispensable|exigé)\b/i.test(line) || !!code;
+    // A mother-tongue requirement on a line the record tags `required` is
+    // mandatory by nature ("Muttersprache Deutsch" under "Must:").
+    const mandatory = /\b(zwingend|unabdingbar|vorausgesetzt|mandatory|required|must|obligatoire|indispensable|exigé)\b/i.test(line) || !!code
+      || (fromRequirements && level === 'C2');
     if (!best || cefrRank(level) > cefrRank(best.level)) best = { level, evidence: line.trim(), mandatory };
   }
   return best;
